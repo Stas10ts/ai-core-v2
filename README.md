@@ -25,5 +25,4 @@
 Цены не настоящие, а хеш пароля учебный: в реальном сервисе всё это делает сервер.
 
 ## Vercel
-vercel.com → вход через GitHub → Add New → Project → ai-core → Framework Preset: Other → Deploy.
-
+https://ai-core-v2.vercel.app
