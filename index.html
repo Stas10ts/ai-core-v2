@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CryptoX — торговля криптовалютой</title>
+    <!-- Все стили (цвета, сетка, кнопки) лежат в отдельном файле style.css -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ===== ЭКРАН 1: ВХОД И РЕГИСТРАЦИЯ =====
+     Показывается, пока пользователь не вошёл. Две вкладки: «Вход» и «Регистрация». -->
+    <section id="auth">
+      <div class="box">
+        <div class="logo">Crypto<b>X</b></div>
+        <div style="color: var(--mute); font-size: 13px; margin-top: 4px">
+          Демо-биржа: учебная торговля на виртуальные $10 000
+        </div>
+        <div class="tabs">
+          <button id="tLogin" class="on" type="button">Вход</button
+          ><button id="tReg" type="button">Регистрация</button>
+        </div>
+
+        <div id="fLogin">
+          <label for="lEmail">Email</label
+          ><input id="lEmail" type="email" autocomplete="email" placeholder="you@mail.com" />
+          <label for="lPass">Пароль</label>
+          <div class="pw">
+            <input id="lPass" type="password" autocomplete="current-password" /><button
+              class="eye"
+              type="button"
+              data-for="lPass"
+              aria-label="Показать пароль"
+            >
+              👁
+            </button>
+          </div>
+          <div class="err" id="lErr"></div>
+          <button class="btn" id="bLogin" type="button">Войти</button>
+        </div>
+
+        <!-- Форма регистрации: имя и фамилия в ОТДЕЛЬНЫХ полях, пароль с кнопкой-«глазом» (👁) -->
+        <div id="fReg" class="hidden">
+          <div class="row">
+            <div>
+              <label for="rFirst">Имя</label
+              ><input id="rFirst" autocomplete="given-name" placeholder="Иван" />
+              <div class="err" id="eFirst"></div>
+            </div>
+            <div>
+              <label for="rLast">Фамилия</label
+              ><input id="rLast" autocomplete="family-name" placeholder="Петров" />
+              <div class="err" id="eLast"></div>
+            </div>
+          </div>
+          <label for="rEmail">Email</label
+          ><input id="rEmail" type="email" autocomplete="email" placeholder="you@mail.com" />
+          <div class="err" id="eEmail"></div>
+          <label for="rPass">Пароль</label>
+          <div class="pw">
+            <input
+              id="rPass"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Минимум 8 символов, буква и цифра"
+            /><button class="eye" type="button" data-for="rPass" aria-label="Показать пароль">👁</button>
+          </div>
+          <div class="err" id="ePass"></div>
+          <label for="rPass2">Повторите пароль</label>
+          <div class="pw">
+            <input id="rPass2" type="password" autocomplete="new-password" /><button
+              class="eye"
+              type="button"
+              data-for="rPass2"
+              aria-label="Показать пароль"
+            >
+              👁
+            </button>
+          </div>
+          <div class="err" id="ePass2"></div>
+          <button class="btn" id="bReg" type="button">Создать аккаунт</button>
+        </div>
+        <div class="msg" id="aMsg"></div>
+      </div>
+    </section>
+
+    <!-- ===== ЭКРАН 2: ТОРГОВЛЯ =====
+     Скрыт, пока нет входа. Три колонки: рынок | график+история | кошелёк+покупка/продажа -->
+    <section id="app" class="hidden">
+      <header>
+        <div class="logo">Crypto<b>X</b></div>
+        <div class="user">
+          <div class="ava" id="ava"></div>
+          <span id="uname"></span><button class="btn ghost" id="bOut" type="button">Выйти</button>
+        </div>
+      </header>
+      <!-- Жёлтая полоса: напоминание, что это демо и деньги виртуальные -->
+      <div class="demo">⚠ Демо-версия: деньги виртуальные, привязать банковскую карту нельзя</div>
+      <main>
+        <div class="card">
+          <h3>Рынок</h3>
+          <input id="search" placeholder="Поиск монеты" aria-label="Поиск монеты" /><label
+            ><input id="favOnly" type="checkbox" style="width: auto" /> Только избранные</label
+          >
+          <div id="list"></div>
+        </div>
+        <div class="col">
+          <div class="card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                flex-wrap: wrap;
+                gap: 8px;
+              "
+            >
+              <div>
+                <div id="cName" style="color: var(--mute)"></div>
+                <div class="price" id="cPrice"></div>
+              </div>
+              <div id="cChg" style="font-size: 18px; font-weight: 700"></div>
+            </div>
+            <small id="range"></small>
+            <!-- Переключатель вида графика: линия / японские свечи -->
+            <div class="tg">
+              <button id="mLine" class="on" type="button">Линия</button
+              ><button id="mCandle" type="button">Свечи</button>
+            </div>
+            <canvas id="chart"></canvas>
+<div id="point">Нажмите на график, чтобы узнать цену</div>
+          </div>
+          <!-- История операций; колонка «Результат» показывает: продал в плюс или в минус -->
+          <div class="card tbl">
+            <h3>История операций</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Время</th>
+                  <th>Тип</th>
+                  <th>Монета</th>
+                  <th>Кол-во</th>
+                  <th>Цена</th>
+                  <th>Сумма</th>
+                  <th>Результат</th>
+                </tr>
+              </thead>
+              <tbody id="hist"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col">
+          <!-- Кошелёк: баланс, стоимость монет и итог прибыли/убытка по продажам -->
+          <div class="card">
+            <h3>Кошелёк</h3>
+            <div class="stat"><span>Баланс USD</span><b id="bal"></b></div>
+            <div class="stat"><span>Стоимость монет</span><b id="hold"></b></div>
+            <div class="stat"><span>Всего</span><b id="tot" style="color: var(--or)"></b></div>
+            <div class="stat"><span id="myLbl">У вас</span><b id="myQty"></b></div>
+            <div class="stat"><span>Итог по продажам</span><b id="rpl"></b></div>
+            <!-- Кнопки пополнения и вывода (демо: открывают окно ниже) -->
+            <div id="portfolio"></div>
+            <div class="ops">
+              <button class="btn" id="bDep" type="button">Пополнить</button
+              ><button class="btn ghost" id="bWd" type="button">Вывести</button>
+            </div>
+          </div>
+          <!-- Форма сделки: вводим сумму в USD и жмём «Купить» или «Продать» -->
+          <div class="card">
+            <h3>Купить / Продать</h3>
+            <label for="amt">Сумма, USD</label
+            ><input id="amt" type="number" min="1" step="any" placeholder="100" />
+            <div class="chips">
+              Купить: <button class="chip-p" type="button" data-side="buy" data-percent="25">25%</button
+              ><button class="chip-p" type="button" data-side="buy" data-percent="50">50%</button
+              ><button class="chip-p" type="button" data-side="buy" data-percent="75">75%</button
+              ><button class="chip-p" type="button" data-side="buy" data-percent="100">100%</button>
+            </div>
+            <div class="chips">
+              Продать: <button class="chip-p" type="button" data-side="sell" data-percent="25">25%</button
+              ><button class="chip-p" type="button" data-side="sell" data-percent="50">50%</button
+              ><button class="chip-p" type="button" data-side="sell" data-percent="75">75%</button
+              ><button class="chip-p" type="button" data-side="sell" data-percent="100">100%</button>
+            </div>
+            <small>Комиссия 0,1%</small>
+            <div class="ops">
+              <button class="btn" id="bBuy" type="button">Купить</button
+              ><button class="btn sell" id="bSell" type="button">Продать</button>
+            </div>
+            <div class="msg" id="tMsg"></div>
+          </div>
+          <!-- Конвертер: обмен монеты на монету -->
+          <div class="card">
+            <h3>Конвертер</h3>
+            <label for="cvFrom">Отдаю</label
+            ><select id="cvFrom"></select>
+            <label for="cvQty">Количество</label><input id="cvQty" type="number" min="0" step="any" />
+            <label for="cvTo">Получаю</label
+            ><select id="cvTo"></select>
+            <button class="btn" id="bConvert" type="button">Обменять</button>
+            <div class="msg" id="cvMsg"></div>
+          </div>
+          <!-- Уведомления о цене для выбранной монеты -->
+          <div class="card">
+            <h3>Уведомление о цене</h3>
+            <label for="alPrice">Целевая цена, USD</label
+            ><input id="alPrice" type="number" min="0" step="any" />
+            <button class="btn" id="bAlert" type="button">Создать</button>
+            <div class="msg" id="alMsg"></div>
+            <div id="alerts"></div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ===== ОКНО «ПОПОЛНИТЬ / ВЫВЕСТИ» =====
+     Одно окно на две операции: заголовок и кнопка меняются в js/trade.js (openMoneyWindow).
+     Кнопка привязки карты специально НЕ работает — по ней показывается сообщение «недоступно в демо». -->
+    <div id="modal" class="modal hidden">
+      <div class="box">
+        <h2 id="mTitle" style="margin: 0 0 10px"></h2>
+        <div class="warn">
+          ⚠ ДЕМО-ВЕРСИЯ. Банковскую карту привязать нельзя: реальные деньги не принимаются и не выводятся.
+          Баланс виртуальный.
+        </div>
+        <label for="mAmt">Сумма, USD</label
+        ><input id="mAmt" type="number" min="1" step="any" placeholder="500" />
+        <div class="chips">
+          <button class="chip" type="button" data-v="100">$100</button
+          ><button class="chip" type="button" data-v="500">$500</button
+          ><button class="chip" type="button" data-v="1000">$1000</button
+          ><button class="chip" type="button" data-v="5000">$5000</button>
+        </div>
+        <button class="btn ghost" id="bCard" type="button">🔒 Привязать карту — недоступно</button>
+        <div class="err" id="mErr"></div>
+        <button class="btn" id="mOk" type="button">Подтвердить</button>
+        <button class="btn ghost" id="mCancel" type="button">Отмена</button>
+      </div>
+    </div>
+    <!-- Вся логика сайта (регистрация, график, торговля) лежит в папке js -->
+    <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/chart.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/trade.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
